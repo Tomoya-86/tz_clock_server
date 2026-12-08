@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Tomoya-86
+# SPDX-License-Identifier: BSD-3-Clause
+
+name: Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container:
+      image: ros:jazzy
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run test.bash
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir -p /tmp/ci_ws/src
+          ln -s "$GITHUB_WORKSPACE" /tmp/ci_ws/src/tz_clock_server
+          cd /tmp/ci_ws
+          set +u
+          source /opt/ros/jazzy/setup.bash
+          set -u
+          colcon build --packages-select tz_clock_server --symlink-install
+          set +u
+          source /tmp/ci_ws/install/setup.bash
+          set -u
+          bash "$GITHUB_WORKSPACE/test/test.bash"
