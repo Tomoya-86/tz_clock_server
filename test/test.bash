@@ -4,9 +4,11 @@
 
 set -eo pipefail
 
+WS_DIR="${COLCON_WS:-$HOME/ros2_ws}"
+
 set +u
 source /opt/ros/jazzy/setup.bash
-source ~/ros2_ws/install/setup.bash
+source "$WS_DIR/install/setup.bash"
 set -u
 
 ros2 launch tz_clock_server world_clock.launch.py > /tmp/world_clock_launch.log 2>&1 &
